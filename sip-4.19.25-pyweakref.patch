@@ -1,0 +1,44 @@
+From: Phil Thompson <phil@riverbankcomputing.com>
+Date: Fri, 24 May 2024 14:08:26 +0100
+Subject: [PATCH] Use PyWeakref_GetRef on Python 3.13 and later
+
+Python 3.15 removed PyWeakref_GetObject.
+
+Upstream: https://github.com/Python-SIP/sip/commit/51f3e60007f54fb5a96d649d16e36195022c00a8
+---
+ siplib/qtlib.c | 19 +++++++++++++++++--
+ 1 file changed, 17 insertions(+), 2 deletions(-)
+
+diff --git a/siplib/qtlib.c b/siplib/qtlib.c
+index e166529f..258aae09 100644
+--- a/siplib/qtlib.c
++++ b/siplib/qtlib.c
+@@ -132,11 +132,26 @@ PyObject *sip_api_invoke_slot_ex(const sipSlot *slot, PyObject *sigargs,
+         Py_INCREF(sref);
+     }
+     else if (slot -> weakSlot == NULL)
++    {
+         sref = NULL;
+-    else if ((sref = PyWeakref_GetObject(slot -> weakSlot)) == NULL)
+-        return NULL;
++    }
+     else
++    {
++#if PY_VERSION_HEX >= 0x030d0000
++        if (PyWeakref_GetRef(slot->weakSlot, &sref) < 0)
++            return NULL;
++        if (sref == NULL)
++        {
++            sref = Py_None;
++            Py_INCREF(sref);
++        }
++#else
++        if ((sref = PyWeakref_GetObject(slot->weakSlot)) == NULL)
++            return NULL;
++
+         Py_INCREF(sref);
++#endif
++    }
+ 
+     if (sref == Py_None)
+     {

@@ -25,6 +25,8 @@ Provides:	sip-api(%{sip_api_major}) = %{sip_api}
 Patch0:		sip-4.19.24-exceptions.patch
 # Fix build with python >= 3.11
 Patch1:		https://aur.archlinux.org/cgit/aur.git/plain/0001-Fix-compilation-against-Python-3.11.patch?h=python-sip-pyqt4#/sip4-python-3.11.patch
+# Python 3.15 removed PyWeakref_GetObject
+Patch2:		sip-4.19.25-pyweakref.patch
 # make install should not strip (by default), kills -debuginfo
 Patch50:	sip-4.18-no_strip.patch
 # Avoid hardcoding sip.so (needed for wxpython's siplib.so)
